@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.bin binary
+*.squashfs binary
+*.ipk binary
+*.png binary
+*.jpg binary
+*.pyc binary

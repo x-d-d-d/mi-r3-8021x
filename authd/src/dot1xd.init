@@ -1,0 +1,39 @@
+#!/bin/sh /etc/rc.common
+# 802.1X / EAP-MD5 有线认证守护（dot1xd）
+# 由 /etc/config/dot1x 驱动：
+#   config dot1x 'settings'
+#       option enabled  '1'
+#       option ifname   'eth0.2'
+#       option identity 'NetID'
+#       option password 'PASSWORD'
+
+START=95
+STOP=10
+USE_PROCD=1
+
+PROG=/usr/sbin/dot1xd
+
+start_service() {
+	local en ifn id pw
+	en=$(uci -q get dot1x.settings.enabled)
+	[ "$en" = "1" ] || return 0
+
+	ifn=$(uci -q get dot1x.settings.ifname)
+	ifn=${ifn:-eth0.2}
+	id=$(uci -q get dot1x.settings.identity)
+	pw=$(uci -q get dot1x.settings.password)
+
+	[ -z "$id" ] && return 0
+
+	procd_open_instance
+	procd_set_param command "$PROG" -i "$ifn" -u "$id" -s /var/run/dot1x.state
+	procd_set_param env "DOT1X_PASSWORD=$pw"
+	procd_set_param respawn 3600 5 0
+	procd_set_param stdout 1
+	procd_set_param stderr 1
+	procd_close_instance
+}
+
+service_triggers() {
+	procd_add_reload_trigger dot1x
+}

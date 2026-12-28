@@ -1,0 +1,18 @@
+# 本机私密配置：里面有明文密码（模板是 *.example）
+authd/local.env
+tools/router.env
+
+# 运行产物
+__pycache__/
+*.pyc
+flash/.stok
+flash/*.log
+
+# 体积大 / 不宜二次分发（见 README 2.1）
+firmware/
+backup/
+tools/pylibs/
+
+# 系统垃圾
+Thumbs.db
+.DS_Store
